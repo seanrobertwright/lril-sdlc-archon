@@ -16,15 +16,13 @@ description: |
 
 provider: claude
 model: large
-interactive: true
 
 inputs:
   idea:
     default: ""
     description: The idea to shape. When empty, the run's message is the idea.
 
-returns: commit
-outcome_field: published
+returns: { node: commit, outcome: published }
 
 nodes:
   # Refuse before the interview if the tracker isn't configured, and stage the

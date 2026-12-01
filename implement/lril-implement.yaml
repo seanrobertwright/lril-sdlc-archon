@@ -27,8 +27,7 @@ inputs:
     default: "false"
     description: Open (or update) a pull request when done, true or false.
 
-returns: outcome
-outcome_field: green
+returns: { node: outcome, outcome: green }
 
 nodes:
   - id: fetch

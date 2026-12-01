@@ -21,8 +21,7 @@ inputs:
     default: ""
     description: The symptom, as precisely as you can state it. When empty, the run's message is the bug.
 
-returns: outcome
-outcome_field: fixed
+returns: { node: outcome, outcome: fixed }
 
 nodes:
   - id: start

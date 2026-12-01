@@ -23,8 +23,7 @@ inputs:
       The run id (or a prefix) to look back on. When empty, the run's message
       is used; when that is empty too, the most recent other run.
 
-returns: check
-outcome_field: ready
+returns: { node: check, outcome: ready }
 
 nodes:
   - id: locate

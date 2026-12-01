@@ -18,7 +18,6 @@ description: |
 
 provider: claude
 model: large
-interactive: true
 
 inputs:
   idea:
