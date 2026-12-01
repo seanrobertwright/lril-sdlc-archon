@@ -25,8 +25,7 @@ inputs:
       A direction: a module, subsystem or pain point. When empty, the run's
       message is used; when that is empty too, recent commit hot spots decide.
 
-returns: check
-outcome_field: ready
+returns: { node: check, outcome: ready }
 
 nodes:
   - id: survey

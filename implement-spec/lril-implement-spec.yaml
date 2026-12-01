@@ -29,8 +29,7 @@ inputs:
     default: "true"
     description: Open (or update) the integration PR when done, true or false.
 
-returns: outcome
-outcome_field: green
+returns: { node: outcome, outcome: green }
 
 nodes:
   - id: load

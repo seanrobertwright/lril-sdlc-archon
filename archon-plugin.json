@@ -3,7 +3,7 @@
   "kind": "workflow-pack",
   "name": "lril-sdlc",
   "description": "LRIL SDLC Archon Workflows: Matt Pocock's skills (grill-with-docs, to-spec, to-tickets, tdd, code-review, triage, diagnosing-bugs, wayfinder, retro) as gated, resumable Archon workflows for GitHub or local-markdown trackers.",
-  "compatibility": { "archon": ">=0.11.1" },
+  "compatibility": { "archon": ">=0.17.1" },
   "entrypoints": {
     "setup": "setup/lril-setup.yaml",
     "idea-to-tickets": "idea-to-tickets/lril-idea-to-tickets.yaml",
