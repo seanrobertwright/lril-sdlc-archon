@@ -34,6 +34,14 @@ describe('tickets', () => {
     expect(problems.join('\n')).toContain('acceptance');
   });
 
+  test('accepts an [operator] criterion only with the marker first, so the gate can read it', () => {
+    const draft = (acceptance: string[]) => ({ feature: { title: 'X', slug: 'x' }, tickets: [{ ...ticket('A'), acceptance }] });
+    expect(draftProblems(draft(['[operator] Checked in a live build']))).toEqual([]);
+    expect(draftProblems(draft(['Checked in a live build [operator]'])).join('\n')).toContain('[operator] must start the criterion');
+    expect(draftProblems(draft(['[operator]Checked in a live build'])).join('\n')).toContain('[operator] must start the criterion');
+    expect(draftProblems(draft(['[Operator] Checked in a live build'])).join('\n')).toContain('in lower case');
+  });
+
   test('refuses a cycle', () => {
     expect(draftProblems({ feature: { title: 'X', slug: 'x' }, tickets: [ticket('A', ['B']), ticket('B', ['A'])] })).toContain(
       'the blocking edges form a cycle',

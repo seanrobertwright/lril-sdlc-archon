@@ -9,12 +9,14 @@ fetch:
   spec_path: "/tmp/work-spec.md"
   has_parent_spec: false
   start_sha: "0000000000000000000000000000000000000000"
+  operator_criteria: []
 build:
   done: true
   green: false
   criteria_met: false
   summary: "stub: blocked, the ticket contradicts the order model"
   check_commands: []
+  pending_operator_checks: []
 fixture:
   expect: failed
   fail-node: gate

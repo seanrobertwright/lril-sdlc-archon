@@ -12,7 +12,7 @@ load:
   total: 3
   open: 3
 explore: "stub: notes written"
-next: { all_done: true, key: "", ref: "", title: "", head_sha: "0000000" }
+next: { all_done: true, key: "", ref: "", title: "", head_sha: "0000000", operator_criteria: [] }
 review__pin:
   fixed_point: "0000000"
   diff_command: "git diff 0000000...HEAD"

@@ -135,6 +135,8 @@ Iterate until the person approves the breakdown. Only then write `$ARTIFACTS_DIR
 
 Ticket text uses the glossary's vocabulary and avoids file paths and code snippets (the same prototype exception applies).
 
+Some criteria only the operator can check, such as a live build, a device in hand, or a judgement on how something looks. Start each one with `[operator] ` (for example `"[operator] Checked in a live build, with what was seen noted on the pull request"`). An implementer that cannot check such a criterion leaves it to the operator, and the run still publishes, listing it for the operator to check. A criterion without the marker must be met before the run publishes. Mark only what an automated run truly cannot check.
+
 Write `tickets.json` only after the person approves the breakdown. The workflow publishes only when the person approves the final spec and tickets with no comment and both files are unchanged since the turn that showed them. Then run the validator, `bun "$ARTIFACTS_DIR/bin/validate-shape.ts"`, and fix whatever it reports in `spec.md` or `tickets.json` until it prints that the shape is publishable. End the turn with what will be published (the tracker, the spec title, every ticket with its blockers) and say: **approve with no comment to publish, or comment to revise.** If the person comments instead, revise both files, re-run the validator, and present them again.
 
 ## Never

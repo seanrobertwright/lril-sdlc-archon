@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { ATTEMPTS, declaredCommands, describeResult, runChecks } from './checks.ts';
 import { note } from './io.ts';
 import { write } from './local.ts';
+import { authorizeDeferrals, type PendingOperatorCheck, recordOperatorChecks } from './operator.ts';
 import { exec, git, tryGit } from './proc.ts';
 
 /** The check commands the last gate to pass recorded, for `verify` to re-run. */
@@ -40,10 +41,21 @@ function resumeLine(): string {
 export interface ImplementerVerdict {
   readonly done: boolean;
   readonly green: boolean;
-  /** Every acceptance criterion is met, whatever the checks did. Absent counts as false. */
+  /**
+   * Every acceptance criterion is met, whatever the checks did, apart from those listed in
+   * `pending_operator_checks`. Absent counts as false.
+   */
   readonly criteria_met?: boolean;
   readonly summary: string;
   readonly check_commands: readonly string[];
+  /** Criteria the ticket marks `[operator]` that are left for the operator to check (see `operator.ts`). */
+  readonly pending_operator_checks?: readonly PendingOperatorCheck[];
+}
+
+/** The ticket a gate measures: its key in a spec build ('' for a single ticket) and the criteria it marks `[operator]`. */
+export interface GatedTicket {
+  readonly key: string;
+  readonly operatorCriteria: readonly string[];
 }
 
 /** What a review fixer or a merge resolver declares; they run targeted checks only. */
@@ -85,11 +97,13 @@ function committedSince(startSha: string): number {
  * implementer's checks are not run here. One that is done and meets every acceptance
  * criterion but did not report green (a check that failed only in its own sandbox, or one
  * still running when it reported) has its declared checks run here instead, and passes
- * only if every one of them does.
+ * only if every one of them does. Criteria it left to the operator must be ones the ticket
+ * marks `[operator]`; a passing gate records them.
  */
-export function gate(verdict: ImplementerVerdict, startSha: string, artifacts: string): GateResult {
+export function gate(verdict: ImplementerVerdict, startSha: string, artifacts: string, ticket: GatedTicket): GateResult {
   const notGreen = `The implementer did not reach green.\n${verdict.summary}`;
   if (!verdict.green && !(verdict.done && verdict.criteria_met === true)) throw new Error(notGreen);
+  const deferred = authorizeDeferrals(verdict.pending_operator_checks, ticket.operatorCriteria);
   const commands = declaredCommands(verdict.check_commands);
   if (commands.length === 0) {
     if (!verdict.green) throw new Error(notGreen);
@@ -112,6 +126,7 @@ export function gate(verdict: ImplementerVerdict, startSha: string, artifacts: s
     note(`The implementer did not report green, but met every acceptance criterion, and all ${results.length} check(s) it declared passed when the gate ran them. See checks/gate.md.\n${verdict.summary}`);
   }
   write(join(artifacts, 'checks', 'commands.json'), JSON.stringify(commands, null, 2));
+  recordOperatorChecks(artifacts, ticket.key, deferred);
   return { passed: true, commits };
 }
 

@@ -7,6 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { featureDirOf, readTicket, write } from './local.ts';
+import { operatorCriteria } from './operator.ts';
 import { getIssue, issueComments, issueNumber, parentIssue, readTrackerConfig } from './tracker.ts';
 
 export interface Work {
@@ -19,14 +20,16 @@ export interface Work {
   /** Absolute path of ticket + parent spec, the contract the Spec reviewer reads. */
   readonly spec_path: string;
   readonly has_parent_spec: boolean;
+  /** The criteria the ticket's own text marks `[operator]`: a GitHub issue's body, never its comments. */
+  readonly operator_criteria: string[];
 }
 
-function issueText(number: number): { title: string; text: string } {
+function issueText(number: number): { title: string; text: string; body: string } {
   const issue = getIssue(number);
   const comments = issueComments(number)
     .map(entry => `### Comment by ${entry.author} (${entry.created_at})\n\n${entry.body}`)
     .join('\n\n');
-  return { title: issue.title, text: `# #${issue.number}: ${issue.title}\n\n${issue.body}\n\n${comments}`.trim() };
+  return { title: issue.title, body: issue.body, text: `# #${issue.number}: ${issue.title}\n\n${issue.body}\n\n${comments}`.trim() };
 }
 
 export function resolveWork(ref: string, artifacts: string): Work {
@@ -54,6 +57,7 @@ export function resolveWork(ref: string, artifacts: string): Work {
       path: ref.replace(/\\/g, '/'),
       spec_path: resolve(combinedPath),
       has_parent_spec: parent !== undefined,
+      operator_criteria: operatorCriteria(ticket.body),
     };
   }
 
@@ -78,6 +82,7 @@ export function resolveWork(ref: string, artifacts: string): Work {
       path: '',
       spec_path: resolve(combinedPath),
       has_parent_spec: parent !== undefined,
+      operator_criteria: operatorCriteria(ticket.body),
     };
   }
 
@@ -92,5 +97,7 @@ export function resolveWork(ref: string, artifacts: string): Work {
     path: '',
     spec_path: resolve(combinedPath),
     has_parent_spec: false,
+    // The operator wrote the description, so its own marks are theirs.
+    operator_criteria: operatorCriteria(ref),
   };
 }
