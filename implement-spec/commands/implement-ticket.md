@@ -31,13 +31,18 @@ Commit as you go (stage by name, never `git add -A`; human messages, no AI attri
 
 If the ticket can't be built responsibly (it contradicts the code or an earlier ticket, or a prerequisite is missing), stop with `done: true, green: false, criteria_met: false` and the blocker in `summary`.
 
+## Criteria only the operator can check
+
+A ticket marks a criterion that only the operator can check, such as a live build or a device in hand, as `- [ ] [operator] <criterion>`. When you can't check one here, list it under `pending_operator_checks` and it doesn't count against `green` or `criteria_met`. The gate accepts an entry only for a criterion the ticket marks `[operator]`, and refuses the ticket for any other. An unmarked criterion you could not meet makes `criteria_met` false.
+
 ## Report and declare
 
-Append a `## $next.output.key` section to `$ARTIFACTS_DIR/implementation.md`: what changed and why, the seams tested (marking any unconfirmed), deviations, the check commands and their outcomes, and the commits.
+Append a `## $next.output.key` section to `$ARTIFACTS_DIR/implementation.md`: what changed and why, the seams tested (marking any unconfirmed), deviations, the check commands and their outcomes, the commits, and what is left to the operator.
 
 - `done`: true when the ticket is complete and green, or you are definitively blocked.
-- `green`: true only when every acceptance criterion is met and the type-check, lint and full test suite ran after your last change and passed.
-- `criteria_met`: true when every acceptance criterion is met, whatever the checks did. When it is true but `green` is not (a check fails only in your sandbox, or had not finished), the gate runs your `check_commands` itself and continues only if all of them pass.
+- `green`: true only when every acceptance criterion is met, apart from those under `pending_operator_checks`, and the type-check, lint and full test suite ran after your last change and passed.
+- `criteria_met`: true when every acceptance criterion is met, apart from those under `pending_operator_checks`, whatever the checks did. When it is true but `green` is not (a check fails only in your sandbox, or had not finished), the gate runs your `check_commands` itself and continues only if all of them pass.
+- `pending_operator_checks`: one entry per `[operator]` criterion you did not check: `criterion`, copied from the ticket without the marker, and `steps`, how the operator checks it. Empty when there are none.
 - `summary`: a few sentences.
 - `check_commands`: the exact project commands you ran for type-check, lint and the full suite, not the single-file runs. A gate re-runs them once on the whole branch before the PR.
 

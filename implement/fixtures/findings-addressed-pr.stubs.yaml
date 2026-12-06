@@ -10,12 +10,14 @@ fetch:
   spec_path: "/tmp/work-spec.md"
   has_parent_spec: true
   start_sha: "0000000000000000000000000000000000000000"
+  operator_criteria: []
 build:
   done: true
   green: true
   criteria_met: true
   summary: "stub: built"
   check_commands: ["npm test"]
+  pending_operator_checks: []
 gate: { passed: true, commits: 2 }
 review__pin:
   fixed_point: "0000000"

@@ -3,6 +3,7 @@
  * block it (Matt Pocock's `/to-tickets`). The **frontier** is every open ticket whose
  * blockers are all done.
  */
+import { OPERATOR_MARK } from './operator.ts';
 
 export interface DraftTicket {
   readonly key: string;
@@ -65,6 +66,15 @@ export function draftProblems(value: unknown): string[] {
     }
     if (!strings(ticket.acceptance) || ticket.acceptance.length === 0) {
       problems.push(`${at}.acceptance needs at least one criterion`);
+    } else {
+      for (const criterion of ticket.acceptance) {
+        if (!/\[operator\]/i.test(criterion) || criterion.startsWith(`${OPERATOR_MARK} `)) continue;
+        problems.push(
+          /^\[operator\] /i.test(criterion)
+            ? `${at}.acceptance "${criterion}": write the marker as ${OPERATOR_MARK}, in lower case`
+            : `${at}.acceptance "${criterion}": ${OPERATOR_MARK} must start the criterion, followed by a space`,
+        );
+      }
     }
     if (!strings(ticket.blocked_by)) problems.push(`${at}.blocked_by must be an array of keys`);
   }

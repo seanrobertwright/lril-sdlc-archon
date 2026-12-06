@@ -81,13 +81,19 @@ export function loadGraph(ref: string): Graph {
   return { ...graph, tickets: ordered };
 }
 
-/** The full text of a ticket, for the implementer working it. */
-export function ticketText(graph: Graph, ticket: GraphTicket): string {
-  if (graph.tracker === 'local') return readFileSync(ticket.ref, 'utf8');
+/**
+ * A ticket for the implementer working it: `text` is all of it, with a GitHub issue's
+ * comments; `body` is the ticket's own text, without comments.
+ */
+export function ticketText(graph: Graph, ticket: GraphTicket): { text: string; body: string } {
+  if (graph.tracker === 'local') {
+    const text = readFileSync(ticket.ref, 'utf8');
+    return { text, body: text };
+  }
   const number = Number(ticket.key.slice(1));
   const issue = getIssue(number);
   const comments = issueComments(number).map(entry => `### Comment by ${entry.author}\n\n${entry.body}`).join('\n\n');
-  return `# ${ticket.key}: ${issue.title}\n\n${issue.body}\n\n${comments}`.trim();
+  return { text: `# ${ticket.key}: ${issue.title}\n\n${issue.body}\n\n${comments}`.trim(), body: issue.body };
 }
 
 export function specText(graph: Graph): string {
@@ -100,6 +106,8 @@ export function specText(graph: Graph): string {
 
 export interface RunState {
   readonly done: string[];
+  /** The ticket being built and the commit it started from, until its gate passes. */
+  readonly current?: { readonly key: string; readonly head_sha: string };
 }
 
 export function statePaths(artifacts: string): { graph: string; state: string } {

@@ -46,7 +46,9 @@ nodes:
         spec_path: { type: string }
         has_parent_spec: { type: boolean }
         start_sha: { type: string }
-      required: [kind, ref, number, title, path, spec_path, has_parent_spec, start_sha]
+        # The criteria the ticket's own text marks [operator]; read before the implementer runs.
+        operator_criteria: { type: array, items: { type: string } }
+      required: [kind, ref, number, title, path, spec_path, has_parent_spec, start_sha, operator_criteria]
 
   # One implementer session, iterating until it declares the work done. Each pass
   # continues the same conversation, so the agent remembers what it tried.
@@ -68,7 +70,17 @@ nodes:
               criteria_met: { type: boolean }
               summary: { type: string }
               check_commands: { type: array, items: { type: string } }
-            required: [done, green, criteria_met, summary, check_commands]
+              # Criteria the ticket marks [operator], left for the operator to check after the run.
+              pending_operator_checks:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    criterion: { type: string }
+                    steps: { type: string }
+                  required: [criterion, steps]
+            required: [done, green, criteria_met, summary, check_commands, pending_operator_checks]
 
   # Cheap: the implementer's verdict, its declared checks recorded, the work committed.
   # The checks themselves are re-run once, by verify, on the final tree. An implementer
@@ -82,6 +94,7 @@ nodes:
     with:
       verdict: { from: "$implement.output" }
       start_sha: "$fetch.output.start_sha"
+      operator_criteria: { from: "$fetch.output.operator_criteria" }
     output_format:
       type: object
       properties:
