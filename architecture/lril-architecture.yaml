@@ -14,7 +14,6 @@ description: |
   NOT for: a single module's interface design mid-feature (that happens inside
   lril-idea-to-tickets), or rescuing a ball of mud in one go.
 
-provider: claude
 model: large
 mutates_checkout: false
 
@@ -30,8 +29,6 @@ returns: { node: check, outcome: ready }
 nodes:
   - id: survey
     command: survey
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:codebase-design, mattpocock-skills:domain-modeling]
     output_format:
       type: object
       properties:

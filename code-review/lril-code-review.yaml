@@ -12,7 +12,6 @@ description: |
   NOT for: fixing what it finds (lril-implement and lril-implement-spec do
   that), or reviewing without a fixed point.
 
-provider: claude
 model: large
 mutates_checkout: false
 
@@ -58,8 +57,6 @@ nodes:
     depends_on: [pin]
     context: fresh
     allowed_tools: [Read, Grep, Glob, Bash]
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:codebase-design]
     output_format:
       type: object
       properties:

@@ -14,7 +14,6 @@ description: |
   NOT for: a whole spec's ticket graph (lril-implement-spec), deciding what to
   build (lril-idea-to-tickets), or hard bugs (lril-diagnose).
 
-provider: claude
 model: large
 
 inputs:
@@ -60,8 +59,6 @@ nodes:
       nodes:
         - id: build
           command: implement
-          plugins: [mattpocock-skills@mattpocock]
-          skills: [mattpocock-skills:tdd, mattpocock-skills:codebase-design]
           output_format:
             type: object
             properties:
@@ -118,8 +115,6 @@ nodes:
     with:
       review_summary: "$review.output.summary"
     context: fresh
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:tdd, mattpocock-skills:codebase-design]
     output_format:
       type: object
       properties:
@@ -155,8 +150,6 @@ nodes:
     depends_on: [sync]
     when: "$sync.output.conflicted == true"
     context: fresh
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:tdd]
     output_format:
       type: object
       properties:
@@ -201,8 +194,6 @@ nodes:
     when: "$INPUTS.pr == 'true'"
     context: fresh
     model: medium
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:pr]
     output_format:
       type: object
       properties:

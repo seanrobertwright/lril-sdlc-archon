@@ -46,7 +46,7 @@ flowchart LR
 
 ### How the skills are used
 
-Matt splits his skills on one axis. **User-invoked** skills (`/grill-with-docs`, `/to-spec`, `/implement`, …) orchestrate. **Model-invoked** skills (`grilling`, `tdd`, `code-review`, `codebase-design`, …) hold the reusable discipline. In this pack, **each workflow is the orchestrator**: its DAG encodes the user-invoked skill's process, step by step, with its gates. **Each AI node loads the model-invoked skills it needs** from the `mattpocock-skills` Claude plugin, through Archon's per-node `skills:` selection. A node never sees a skill it doesn't use.
+Matt splits his skills on one axis. **User-invoked** skills (`/grill-with-docs`, `/to-spec`, `/implement`, …) orchestrate. **Model-invoked** skills (`grilling`, `tdd`, `code-review`, `codebase-design`, …) hold the reusable discipline. In this pack, **each workflow is the orchestrator**: its DAG encodes the user-invoked skill's process, step by step, with its gates. **Each AI node invokes the model-invoked skills it needs** from the skills installed in the active provider's environment, so the workflows stay provider-agnostic across Archon providers (`claude`, `agy`, `codex`, `pi`, …).
 
 Matt's [context-hygiene](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/PHASE-BOUNDARIES.md) rules carry over:
 
@@ -78,12 +78,13 @@ The pack never hardcodes a toolchain. Implementers discover the project's own ty
 
 ## Prerequisites
 
-- **Archon** v0.17.1 or later, signed in to Claude (`archon doctor`). Archon v0.15.0 removed the `outcome_field:` key that earlier releases of this pack used, and releases before v0.15.0 refuse the `returns: { node, outcome }` form that replaced it, so no version of the pack loads on both sides of that change.
-- **Claude Code** with the **`mattpocock-skills`** plugin at **v1.3 or later**, installed from Matt's own marketplace. The `claude-plugins-official` listing is older than v1.3, and the pack names the plugin by its id, `mattpocock-skills@mattpocock`:
+- **Archon** v0.17.1 or later, configured with any supported provider (`archon doctor`). Workflows omit hardcoded `provider:` and Claude-only `plugins:`/`skills:` node declarations so they follow your Archon default provider and tier/model bindings (including `--model` overrides). Archon v0.15.0 removed the `outcome_field:` key that earlier releases of this pack used, and releases before v0.15.0 refuse the `returns: { node, outcome }` form that replaced it, so no version of the pack loads on both sides of that change.
+- **Matt Pocock's skills** (v1.3 or later) installed in your agent's skill directory. For Claude Code, install from Matt's own marketplace (`claude-plugins-official` is older than v1.3):
   ```bash
   claude plugin marketplace add mattpocock/skills
   claude plugin install mattpocock-skills@mattpocock   # or: claude plugin update mattpocock-skills@mattpocock
   ```
+  For other providers (such as `agy`, `codex`, or `pi`), ensure the skills are installed in that provider's skill discovery path.
 - **git** and **[bun](https://bun.sh)** on `PATH`. The deterministic nodes are TypeScript on Bun, with no npm dependencies.
 - For the GitHub tracker: **`gh`**, authenticated, in a clone with a GitHub `origin`.
 
@@ -172,8 +173,7 @@ archon workflow run seanrobertwright/lril-sdlc:wayfinder-step --input map=#12
 ## Archon version notes
 
 - Six workflows name their result with `returns: { node: <id>, outcome: <field> }`. Each `outcome` field is a boolean, which Archon reports as the outcome `succeeded` or `failed`. `archon validate workflows` warns that these outcomes start no step on an item; that's expected, since none of these workflows is a step in an item pipeline.
-- Every AI node declares `plugins: [mattpocock-skills@mattpocock]`. Archon v0.11.1 loads all installed Claude plugins and warns that `plugins` is an unknown key. From the next Archon release, nodes load only the plugins they name, and this declaration is what keeps the skills available.
-- Archon warns that plugin-qualified skills (`mattpocock-skills:tdd`) aren't on disk. That's expected: Claude resolves plugin skills itself.
+- Workflows are provider-agnostic: they declare only tier `model:` (`large` / `medium`) and omit `provider:`, `plugins:`, and `skills:` so Archon's capability preflight accepts any configured provider (`claude`, `agy`, `codex`, `pi`, …).
 - Gate replies reach a session through `with: { reply: "$LOOP_USER_INPUT" }`, and the command reads `$INPUTS.reply`. Archon v0.11.1 substitutes `$LOOP_USER_INPUT` into a `loop_group` body node's YAML fields, but not into the command file the node loads, so reading it there directly always gives an empty reply ([coleam00/Archon#3954](https://github.com/coleam00/Archon/issues/3954)). Drop the binding once that is fixed.
 - An interactive `loop_group` in Archon v0.11.1 pauses after its first iteration even when `until_bash` passes. On every later iteration, a passing `until_bash` ends the loop at once, with no gate. So each session's `until_bash` runs its validator with `--gate`. That passes only when the reply that opened the iteration is a bare approve (Archon records it as `Approved`) and the draft is unchanged since the last gate showed it.
 - Interactive sessions use `loop_group` with `interactive: true` and `gate_message`. Archon v0.17.1 marks this deprecated in favour of a loop whose body ends in a `wait: attention` node, and says it keeps running as before until rewritten. The workflow-level `interactive:` key has no effect from v0.17.1 and is no longer declared.
