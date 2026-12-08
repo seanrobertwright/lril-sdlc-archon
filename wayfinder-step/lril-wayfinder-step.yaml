@@ -19,7 +19,6 @@ description: |
   decision: "next wayfinder ticket on #12", "resolve the auth decision".
   NOT for: charting a new map (lril-wayfinder-chart).
 
-provider: claude
 model: large
 
 inputs:
@@ -62,8 +61,6 @@ nodes:
     depends_on: [load]
     when: "$load.output.type == 'research'"
     context: fresh
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:research]
 
   - id: session
     depends_on: [load]
@@ -87,8 +84,6 @@ nodes:
           # substitutes $LOOP_USER_INPUT into body YAML, not into command files.
           with:
             reply: "$LOOP_USER_INPUT"
-          plugins: [mattpocock-skills@mattpocock]
-          skills: [mattpocock-skills:grilling, mattpocock-skills:domain-modeling, mattpocock-skills:prototype]
 
   - id: record
     script: record

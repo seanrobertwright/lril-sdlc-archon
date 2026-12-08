@@ -14,7 +14,6 @@ description: |
   NOT for: a huge, foggy effort too big for one session (lril-wayfinder-chart),
   raw incoming issues (lril-triage), or building (lril-implement-spec).
 
-provider: claude
 model: large
 
 inputs:
@@ -63,13 +62,6 @@ nodes:
           # substitutes $LOOP_USER_INPUT into body YAML, not into command files.
           with:
             reply: "$LOOP_USER_INPUT"
-          plugins: [mattpocock-skills@mattpocock]
-          skills:
-            - mattpocock-skills:grilling
-            - mattpocock-skills:domain-modeling
-            - mattpocock-skills:codebase-design
-            - mattpocock-skills:prototype
-            - mattpocock-skills:research
 
   - id: validate
     script: validate

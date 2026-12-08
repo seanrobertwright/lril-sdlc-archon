@@ -16,7 +16,6 @@ description: |
   NOT for: a single ticket (lril-implement), or a spec with no tickets yet
   (lril-idea-to-tickets).
 
-provider: claude
 model: large
 
 inputs:
@@ -88,8 +87,6 @@ nodes:
           command: implement-ticket
           depends_on: [next]
           when: "$next.output.all_done == false"
-          plugins: [mattpocock-skills@mattpocock]
-          skills: [mattpocock-skills:tdd, mattpocock-skills:codebase-design]
           output_format:
             type: object
             properties:
@@ -146,8 +143,6 @@ nodes:
     context: fresh
     with:
       review_summary: "$review.output.summary"
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:tdd, mattpocock-skills:codebase-design]
     output_format:
       type: object
       properties:
@@ -184,8 +179,6 @@ nodes:
     depends_on: [sync]
     when: "$sync.output.conflicted == true"
     context: fresh
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:tdd]
     output_format:
       type: object
       properties:
@@ -221,8 +214,6 @@ nodes:
     when: "$INPUTS.pr == 'true'"
     context: fresh
     model: medium
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:pr]
     output_format:
       type: object
       properties:

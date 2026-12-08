@@ -16,7 +16,6 @@ description: |
   NOT for: a well-scoped feature (lril-idea-to-tickets), or working an
   existing map (lril-wayfinder-step).
 
-provider: claude
 model: large
 
 inputs:
@@ -58,8 +57,6 @@ nodes:
           # substitutes $LOOP_USER_INPUT into body YAML, not into command files.
           with:
             reply: "$LOOP_USER_INPUT"
-          plugins: [mattpocock-skills@mattpocock]
-          skills: [mattpocock-skills:grilling, mattpocock-skills:domain-modeling]
 
   # The map is published by code, then read back; research tickets are listed so
   # the next node can resolve them in parallel.
@@ -81,8 +78,6 @@ nodes:
     depends_on: [publish]
     when: "$publish.output.research > 0"
     context: fresh
-    plugins: [mattpocock-skills@mattpocock]
-    skills: [mattpocock-skills:research]
 
   - id: record-research
     script: record-research
