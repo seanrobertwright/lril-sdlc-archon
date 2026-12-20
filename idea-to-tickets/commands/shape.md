@@ -108,11 +108,13 @@ Break the spec into **tracer-bullet** tickets, each declaring the tickets that *
 - Each ticket fits in a single fresh context window.
 - Any prefactoring comes first.
 - **Wide refactors are the exception.** One mechanical change whose blast radius fans across the codebase (a renamed column, a retyped shared symbol) is sequenced **expand–contract**: expand (add the new form beside the old), migrate the call sites in batches sized by blast radius (each its own ticket, blocked by the expand), then contract (delete the old form, blocked by every batch).
+- **Derive the blocking edges from the acceptance criteria, not from plan order.** For each criterion, ask: what must exist first? `blocked_by` names every ticket whose code must already be on the base branch for this ticket to be done: anything it extends, calls, migrates, replaces, or removes. A ticket that removes an old path is blocked by every ticket that builds its replacement.
 
 Present the breakdown as a numbered list, each ticket with its **Title**, **Blocked by**, and **What it delivers** (the end-to-end behaviour it makes work). Point the person at `$ARTIFACTS_DIR/shape/spec.md` to read the spec. Then ask, as a round:
 
 - Does the granularity feel right (too coarse, too fine)?
-- Are the blocking edges correct, so that each ticket depends only on tickets that genuinely gate it?
+- Are the blocking edges correct, so that each ticket is blocked by every ticket it extends, calls, migrates, replaces, or removes, and only by those?
+- Is any criterion one only the operator can complete, still unmarked?
 - Should any tickets be merged or split?
 - Anything to change in the spec?
 
@@ -135,7 +137,7 @@ Iterate until the person approves the breakdown. Only then write `$ARTIFACTS_DIR
 
 Ticket text uses the glossary's vocabulary and avoids file paths and code snippets (the same prototype exception applies).
 
-Some criteria only the operator can check, such as a live build, a device in hand, or a judgement on how something looks. Start each one with `[operator] ` (for example `"[operator] Checked in a live build, with what was seen noted on the pull request"`). An implementer that cannot check such a criterion leaves it to the operator, and the run still publishes, listing it for the operator to check. A criterion without the marker must be met before the run publishes. Mark only what an automated run truly cannot check.
+Check every criterion: can an unattended run complete it on its own branch? It can't when the criterion needs a push, a tag, a release or publish, a merge, a deploy, a change in an outside service or account (GitHub settings, secrets, environments, registries), a sign-in, a purchase, or a human judgement, such as a check in a live build, a device in hand, or how something looks. Start each such criterion with `[operator] ` (for example `"[operator] Checked in a live build, with what was seen noted on the pull request"`). Or split it into a criterion the run can prove locally plus an `[operator]` criterion for the rest: "A trial release works from tag to draft" becomes `"The release workflow passes its linter and a dry run"` and `"[operator] A trial release with a test version works from tag to draft"`. An implementer that cannot check a marked criterion leaves it to the operator, and the run still publishes, listing it for the operator to check. A criterion without the marker must be met before the run publishes. Mark only what an automated run truly cannot do.
 
 Write `tickets.json` only after the person approves the breakdown. The workflow publishes only when the person approves the final spec and tickets with no comment and both files are unchanged since the turn that showed them. Then run the validator, `bun "$ARTIFACTS_DIR/bin/validate-shape.ts"`, and fix whatever it reports in `spec.md` or `tickets.json` until it prints that the shape is publishable. End the turn with what will be published (the tracker, the spec title, every ticket with its blockers) and say: **approve with no comment to publish, or comment to revise.** If the person comments instead, revise both files, re-run the validator, and present them again.
 
