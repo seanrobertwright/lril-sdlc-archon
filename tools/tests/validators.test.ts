@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { operatorCriteria } from '../../.shared/operator.ts';
 import { checkShape } from '../../.shared/shape.ts';
 import { draftProblems, frontier, topoOrder } from '../../.shared/tickets.ts';
 import { DISCLAIMER, outcomeProblems } from '../../.shared/triage.ts';
@@ -10,6 +11,8 @@ import { field, readTicket, setField } from '../../.shared/local.ts';
 import { ATTEMPTS, CHECK_BUDGET_MS, checkLimitMs, describeResult, flakyChecks, flakyLine, runChecks } from '../../.shared/checks.ts';
 import { RUNS, TIMEOUT_MS as LOOP_TIMEOUT_MS } from '../../.shared/loop.ts';
 import { approvedAsShown, BARE_APPROVAL } from '../../.shared/approval.ts';
+
+const PACK = resolve(import.meta.dir, '..', '..');
 
 const ticket = (key: string, blocked_by: string[] = []) => ({
   key,
@@ -40,6 +43,18 @@ describe('tickets', () => {
     expect(draftProblems(draft(['Checked in a live build [operator]'])).join('\n')).toContain('[operator] must start the criterion');
     expect(draftProblems(draft(['[operator]Checked in a live build'])).join('\n')).toContain('[operator] must start the criterion');
     expect(draftProblems(draft(['[Operator] Checked in a live build'])).join('\n')).toContain('in lower case');
+  });
+
+  test("the ticket writers' [operator] examples are in the form the validator and the gate read", () => {
+    const shape = readFileSync(join(PACK, 'idea-to-tickets/commands/shape.md'), 'utf8');
+    const examples = [...shape.matchAll(/"(\[operator\][^"]*)"/gi)].map(match => match[1]!);
+    expect(examples.length).toBeGreaterThan(0);
+    const draft = { feature: { title: 'X', slug: 'x' }, tickets: [{ ...ticket('A'), acceptance: examples }] };
+    expect(draftProblems(draft)).toEqual([]);
+    const brief = readFileSync(join(PACK, 'triage/commands/triage-session.md'), 'utf8');
+    const marked = brief.split('\n').filter(line => /^\s*- \[ \] \[operator\]/i.test(line));
+    expect(marked.length).toBeGreaterThan(0);
+    expect(operatorCriteria(marked.join('\n'))).toHaveLength(marked.length);
   });
 
   test('refuses a cycle', () => {
