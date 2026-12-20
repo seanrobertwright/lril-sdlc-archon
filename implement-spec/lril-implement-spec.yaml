@@ -83,9 +83,26 @@ nodes:
               operator_criteria: { type: array, items: { type: string } }
             required: [all_done, key, ref, title, head_sha, operator_criteria]
 
+        # The repo's own check that this ticket can be built here, before its implementer
+        # spends on it: .lril/preflight.mjs when the repo has one (see the README). The
+        # script stops at 120 s, so the node's limit is above that; Archon's default is 120 s.
+        - id: preflight
+          script: preflight
+          runtime: bun
+          timeout: 180000
+          depends_on: [next]
+          when: "$next.output.all_done == false"
+          with:
+            ref: "$next.output.ref"
+          output_format:
+            type: object
+            properties:
+              ran: { type: boolean }
+            required: [ran]
+
         - id: impl
           command: implement-ticket
-          depends_on: [next]
+          depends_on: [next, preflight]
           when: "$next.output.all_done == false"
           output_format:
             type: object

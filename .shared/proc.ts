@@ -22,7 +22,10 @@ export interface Result {
  * everything it started (see `contain` for the limits of that) before this returns. On
  * Windows, when something is left running, this throws, so nothing runs beside it.
  */
-export function exec(argv: readonly string[], options: { input?: string; cwd?: string; timeoutMs?: number } = {}): Result {
+export function exec(
+  argv: readonly string[],
+  options: { input?: string; cwd?: string; timeoutMs?: number; env?: Readonly<Record<string, string>> } = {},
+): Result {
   const contained = options.timeoutMs === undefined ? undefined : contain(argv);
   const result = Bun.spawnSync([...(contained?.argv ?? argv)], {
     stdout: 'pipe',
@@ -33,7 +36,7 @@ export function exec(argv: readonly string[], options: { input?: string; cwd?: s
     // A command can trap SIGTERM and run on, or exit 0.
     killSignal: 'SIGKILL',
     detached: contained?.detached ?? false,
-    env: childEnv(),
+    env: { ...childEnv(), ...options.env },
   });
   const timedOut = result.exitedDueToTimeout === true;
   if (timedOut) {
