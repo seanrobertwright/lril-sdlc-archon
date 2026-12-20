@@ -49,10 +49,26 @@ nodes:
         operator_criteria: { type: array, items: { type: string } }
       required: [kind, ref, number, title, path, spec_path, has_parent_spec, start_sha, operator_criteria]
 
+  # The repo's own check that this ticket can be built here, before any agent spends on
+  # it: .lril/preflight.mjs when the repo has one (see the README). The script stops at
+  # 120 s, so the node's limit is above that; Archon's default is 120 s.
+  - id: preflight
+    script: preflight
+    runtime: bun
+    timeout: 180000
+    depends_on: [fetch]
+    with:
+      ref: "$fetch.output.ref"
+    output_format:
+      type: object
+      properties:
+        ran: { type: boolean }
+      required: [ran]
+
   # One implementer session, iterating until it declares the work done. Each pass
   # continues the same conversation, so the agent remembers what it tried.
   - id: implement
-    depends_on: [fetch]
+    depends_on: [fetch, preflight]
     loop_group:
       max_iterations: 5
       until_bash: 'test $build.output.done = true'
