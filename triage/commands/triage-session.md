@@ -28,7 +28,7 @@ Two **category** roles: `bug` (something is broken) and `enhancement` (new featu
 2. **Recommend.** End your first turn with your category and state recommendation and your reasoning, a brief summary of the code relevant to the request (including whether it's already implemented), and a question asking for direction. Wait for it.
 3. **Verify the claim** before any grilling. For a bug, reproduce it from the reporter's steps. Report what happened: confirmed (with the code path), failed, or insufficient detail. Insufficient detail is a strong `needs-info` signal. A confirmed reproduction makes a much stronger agent brief.
 4. **Grill, if needed.** If the request needs fleshing out, call the Skill tool for `grilling` and for `domain-modeling`, and grill it into shape one round at a time: numbered questions, each with your recommended answer, worded so "yes" accepts it. Sharpen domain terms and update `GLOSSARY.md` and ADRs inline as decisions land.
-5. **Draft the outcome** once the maintainer has given direction (a quick override like "move it to ready-for-agent" is direction; trust it and skip grilling, but ask whether they want an agent brief written). Write `$ARTIFACTS_DIR/triage/outcome.json`, run `bun "$ARTIFACTS_DIR/bin/validate-outcome.ts"`, fix anything it reports, then end the turn by stating exactly what will happen (the labels set, the comment posted in full, whether the issue closes, any `.out-of-scope/` file written) and say: **approve with no comment to apply this, or comment to change it.** The workflow applies the outcome only when the maintainer approves it with no comment and the file is unchanged since the turn that showed it. Still, write it only after the maintainer has decided, and show it in full.
+5. **Draft the outcome** once the maintainer has given direction (a quick override like "move it to ready-for-agent" is direction; trust it and skip grilling, but still run the `ready-for-agent` checks below, and ask whether they want an agent brief written). Write `$ARTIFACTS_DIR/triage/outcome.json`, run `bun "$ARTIFACTS_DIR/bin/validate-outcome.ts"`, fix anything it reports, then end the turn by stating exactly what will happen (the labels set, the comment posted in full, whether the issue closes, any `.out-of-scope/` file written) and say: **approve with no comment to apply this, or comment to change it.** The workflow applies the outcome only when the maintainer approves it with no comment and the file is unchanged since the turn that showed it. Still, write it only after the maintainer has decided, and show it in full.
 
 ## The outcome file
 
@@ -73,10 +73,17 @@ By state:
   **Acceptance criteria:**
   - [ ] Specific, testable criterion 1
   - [ ] Specific, testable criterion 2
+  - [ ] [operator] A criterion only the operator can complete (only when there is one)
 
   **Out of scope:**
   - Thing that should NOT be changed in this issue
   ```
+
+  Before you draft `ready-for-agent`, run two checks on the issue:
+  - **Operator criteria.** Check every acceptance criterion: can an unattended run complete it on its own branch? It can't when it needs a push, a tag, a release or publish, a merge, a deploy, a change in an outside service or account (GitHub settings, secrets, environments, registries), a sign-in, a purchase, or a human judgement. Each such criterion must start with `[operator] ` (lower case, first, then a space), or be split into a criterion the run can prove locally plus an `[operator]` criterion.
+  - **Blocking edges.** For each criterion, ask: what must exist first? "Blocked by" must name every ticket whose code must already be on the base branch for this issue to be done: anything it extends, calls, migrates, replaces, or removes. Check that each listed blocker is real, and that no open ticket the work needs is missing. On GitHub, read its native blocking links with `gh` as well as any "Blocked by" section; never change them.
+
+  On GitHub, `lril-implement` reads `[operator]` marks only from the issue body, never from comments, and this workflow edits neither the body nor the blocking links. So when a check fails, show the maintainer the exact fix (each criterion as rewritten, each edge to add or drop) and draft `ready-for-agent` only after they have made it. Mark the brief's own criteria the same way.
 
 - **`ready-for-human`**: the same brief structure, plus why it can't be delegated (judgement calls, external access, design decisions, manual testing).
 - **`needs-info`**: triage notes. Capture everything resolved so far so the work isn't lost, and ask specific, actionable questions, never "please provide more info":
