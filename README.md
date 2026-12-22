@@ -206,4 +206,4 @@ Each workflow lives in its own folder: `<name>.yaml`, `commands/*.md` (prompts),
 
 The methodology, the process each workflow encodes, and the templates in `setup/templates/` come from **[Matt Pocock's skills](https://github.com/mattpocock/skills)** (MIT, © 2026 Matt Pocock). See [NOTICE.md](NOTICE.md). The skills themselves are loaded from his plugin at run time, not copied here. Learn the thinking behind them at [aihero.dev/skills](https://www.aihero.dev/skills).
 
-This pack is MIT licensed. See [LICENSE](LICENSE).
+This pack is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE): MIT-style terms for everyone except Anthropic, PBC; see [the-shop/mitnc](https://github.com/the-shop/mitnc). The material from Matt Pocock's skills keeps its MIT license; see [NOTICE.md](NOTICE.md).
